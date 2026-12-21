@@ -6,7 +6,7 @@
 <title>看護国試＆実習 検査値トレーナー</title>
 <style>
 :root {
---bg: #f1f5f9;
+--bg: #ffffff;
 --card: #ffffff;
 --ink: #0f172a;
 --muted: #475569;
@@ -36,15 +36,15 @@ h1 { margin: 0; font-size: 1.48rem; }
 .pill { background: var(--accent-soft); color: var(--accent); padding: 6px 12px; border-radius: 999px; font-weight: 700; font-size: 0.85rem; }
 .tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
 .tab {
-padding: 8px 14px; border-radius: 10px; border: 1px solid var(--line);
+padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line); min-height:48px;
 background: var(--card); color: var(--ink); font-weight: 700; cursor: pointer;
 }
 .tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
-.card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px; margin-bottom: 16px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 18px; box-shadow: 0 4px 24px rgba(15,23,42,.08); margin-bottom: 16px; }
 .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 12px; }
 input, select, textarea {
 padding: 9px 11px; border: 1px solid #94a3b8; border-radius: 8px;
-font-size: 0.95rem; color: var(--ink); background: #fff; font-family: inherit;
+font-size: 16px; min-height:48px; color: var(--ink); background: #fff; font-family: inherit;
 }
 input[type="search"] { flex: 1 1 240px; }
 button.btn {
@@ -77,6 +77,7 @@ font-size: 0.94rem; cursor: pointer; font-weight: 600;
 .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
 label { display: flex; flex-direction: column; gap: 4px; font-size: 0.84rem; font-weight: 700; color: var(--muted); }
 .disclaimer { font-size: 0.82rem; color: var(--muted); margin-top: 10px; }
+@media(max-width:560px){.lab-list{grid-template-columns:1fr}.tabs .tab{flex:1}.controls>*{width:100%}h1{font-size:1.25rem}}
 </style>
 </head>
 <body>
@@ -86,9 +87,11 @@ label { display: flex; flex-direction: column; gap: 4px; font-size: 0.84rem; fon
 <h1>看護国試＆実習 検査値トレーナー</h1>
 <p class="sub">基準値検索・高値/低値の意味・観察ポイント・4択クイズ＆弱点再出題</p>
 </div>
-<div class="pill" id="statPill">正答率 0% (0/0)</div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><a href="https://masayukiosato-ops.github.io/" style="text-decoration:none"><button class="btn btn-soft">🏠 ハブへ戻る</button></a><button class="btn btn-soft" onclick="document.getElementById('helpModal').style.display='flex'">？ 使い方</button><div class="pill" id="statPill">正答率 0% (0/0)</div></div>
 </header>
 
+<p style="background:#fff7ed;border:1px solid #fdba74;border-radius:12px;padding:12px 14px;font-size:.9rem"><strong>学習用です。</strong>基準値は目安で、施設・測定法で異なります。実患者を特定できる情報や実患者の検査値は入力しないでください。カスタムメモと記録はこの端末のブラウザにのみ保存されます。</p>
+<div id="helpModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:50;align-items:center;justify-content:center;padding:16px"><div style="background:#fff;border-radius:20px;max-width:520px;padding:22px;box-shadow:0 8px 32px rgba(0,0,0,.2)"><h2 style="margin-top:0">使い方</h2><p>①検索で項目名や症状から基準値・高値/低値の意味・観察ポイントを確認<br>②4択クイズで弱点を優先して復習<br>③施設基準はカスタムメモに追加（実患者情報は入れない）</p><p>数値だけで判断せず、症状・経過・普段の値との差と合わせて考え、最終確認は施設基準・指導者指示を優先してください。</p><button class="btn btn-primary" onclick="document.getElementById('helpModal').style.display='none';localStorage.setItem('data_help_seen','1')">閉じる</button></div></div>
 <div class="tabs">
 <button class="tab active" data-tab="search">基準値・観察検索</button>
 <button class="tab" data-tab="quiz">4択クイズ（弱点優先）</button>
@@ -167,6 +170,13 @@ const DEFAULT_ITEMS = [
 { id: "glu_hba1c", name: "HbA1c", cat: "糖・代謝", ref: "4.9〜6.0 %（NGSP）", high: "過去1〜2か月の血糖コントロール不良", low: "溶血、頻回輸血、高度貧血", obs: "低血糖症状（冷汗・振戦・意識障害）、シックデイ対応、フットケア" },
 { id: "pt_inr", name: "PT-INR", cat: "凝固・炎症", ref: "約0.9〜1.1（ワルファリン治療域は症例別）", high: "肝障害、ビタミンK欠乏、抗凝固薬過量", low: "ビタミンK摂取過多、血栓傾向", obs: "歯肉出血・血尿・黒色便、抜歯/処置時の止血、納豆・青汁等の確認" },
 { id: "crp", name: "CRP", cat: "凝固・炎症", ref: "0.14 mg/dL 以下", high: "細菌感染、自己免疫疾患、組織破壊・術後", low: "炎症消退期（反応がやや遅れる点に注意）", obs: "体温推移、呼吸音・創部所見、抗菌薬の効果判定" },
+{ id: "rbc_ht", name: "RBC / Ht（赤血球・ヘマトクリット）", cat: "血算", ref: "RBC 男 435〜555 / 女 386〜492 ×10⁴/μL、Ht 男 40.7〜50.1 / 女 35.1〜44.4 %", high: "多血症、脱水（濃縮）", low: "貧血、出血、骨髄抑制", obs: "Hbと合わせて評価。顔色、動悸、息切れ、出血の有無" },
+{ id: "cl", name: "Cl（クロール）", cat: "電解質", ref: "101〜109 mEq/L", high: "脱水、生理食塩水過剰、代謝性アシドーシス", low: "嘔吐、利尿薬、代謝性アルカローシス", obs: "Na・酸塩基平衡と合わせて評価。嘔吐・胃管排液量" },
+{ id: "mg", name: "Mg（マグネシウム）", cat: "電解質", ref: "1.8〜2.4 mg/dL", high: "腎機能障害、Mg製剤過量", low: "下痢、利尿薬、アルコール多飲、低栄養", obs: "不整脈、筋力低下、K・Ca異常が治りにくいときはMgも確認" },
+{ id: "egfr", name: "eGFR", cat: "腎・肝", ref: "60 mL/分/1.73m² 以上が目安（低値ほど腎機能低下）", high: "通常は問題なし（過大評価のことも）", low: "慢性腎臓病、急性腎障害", obs: "Cre・尿量と合わせて評価。腎排泄薬の用量、造影剤の注意" },
+{ id: "tbil_ggt", name: "T-Bil / γ-GTP", cat: "腎・肝", ref: "T-Bil 0.4〜1.5 mg/dL / γ-GTP 男 13〜64・女 9〜32 U/L", high: "胆道閉塞、肝障害、溶血（T-Bil）、飲酒・胆道系障害（γ-GTP）", low: "通常は臨床的意義小", obs: "黄疸、灰白色便、褐色尿、かゆみ、飲酒・服薬歴" },
+{ id: "glu", name: "血糖（空腹時）", cat: "糖・代謝", ref: "73〜109 mg/dL（空腹時）", high: "糖尿病、ストレス、ステロイド", low: "インスリン・血糖降下薬、食事摂取不足", obs: "低血糖症状（冷汗・振戦・意識障害）、食事量と薬のタイミング" },
+{ id: "hco3_pao2", name: "HCO3- / PaO2", cat: "血ガス目安", ref: "HCO3- 22〜26 mEq/L / PaO2 80〜100 mmHg（室内気）", high: "代謝性アルカローシス（HCO3-高値）、酸素投与中（PaO2高値）", low: "代謝性アシドーシス（HCO3-低値）、低酸素血症（PaO2低値）", obs: "pH・PaCO2とセットで読む。SpO2、呼吸状態、意識レベル" },
 { id: "ph_paco2", name: "血ガス目安（pH / PaCO2）", cat: "血ガス目安", ref: "pH 7.35〜7.45 / PaCO2 35〜45 mmHg", high: "pH高値＝アルカローシス / PaCO2高値＝換気不全・CO2貯留", low: "pH低値＝アシドーシス / PaCO2低値＝過換気", obs: "呼吸数・努力呼吸、意識レベル（CO2ナルコーシス兆候）、酸素投与量" }
 ];
 
@@ -178,6 +188,7 @@ stats: { total: 0, correct: 0, misses: {} }
 let missOnly = false;
 let currentQuiz = null;
 
+function esc(t){return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function allItems() {
 return [...DEFAULT_ITEMS, ...saved.custom];
 }
@@ -201,7 +212,7 @@ const missCount = saved.stats.misses[item.id] || 0;
 if (missOnly && missCount === 0) return false;
 if (cat !== "all" && item.cat !== cat) return false;
 if (!q) return true;
-const hay = `${item.name} ${item.cat} ${item.ref} ${item.high} ${item.low} ${item.obs}`.toLowerCase();
+const hay = `${esc(item.name)} ${esc(item.cat)} ${esc(item.ref)} ${esc(item.high)} ${esc(item.low)} ${esc(item.obs)}`.toLowerCase();
 return hay.includes(q);
 });
 
@@ -215,13 +226,13 @@ const miss = saved.stats.misses[item.id] || 0;
 return `
 <article class="lab-item">
 <div class="lab-head">
-<span class="lab-name">${item.name}</span>
-<span class="lab-cat">${item.cat}</span>
+<span class="lab-name">${esc(item.name)}</span>
+<span class="lab-cat">${esc(item.cat)}</span>
 </div>
-<div class="ref">基準目安：${item.ref}</div>
-<div class="small"><strong>高値：</strong>${item.high}</div>
-<div class="small"><strong>低値：</strong>${item.low}</div>
-<div class="small"><strong>観察：</strong>${item.obs}</div>
+<div class="ref">基準目安：${esc(item.ref)}</div>
+<div class="small"><strong>高値：</strong>${esc(item.high)}</div>
+<div class="small"><strong>低値：</strong>${esc(item.low)}</div>
+<div class="small"><strong>観察：</strong>${esc(item.obs)}</div>
 ${miss ? `<div class="miss-tag">誤答履歴：${miss}回（要復習）</div>` : ""}
 </article>
 `;
@@ -241,7 +252,7 @@ const askHigh = Math.random() < 0.5;
 const correctText = askHigh ? target.high : target.low;
 const distractors = items
 .filter(i => i.id !== target.id)
-.sort(() => Math.random() - 0.5)
+.sort((a,b)=>((b.cat===target.cat)-(a.cat===target.cat)) || Math.random()-0.5)
 .slice(0, 3)
 .map(i => (askHigh ? i.low : i.high));
 
@@ -321,7 +332,7 @@ renderList();
 };
 document.getElementById("nextQuizBtn").onclick = pickQuiz;
 document.getElementById("resetQuizBtn").onclick = () => {
-saved.stats = { total: 0, correct: 0, misses: {} };
+if(!confirm("記録をリセットしますか？")) return; saved.stats = { total: 0, correct: 0, misses: {} };
 saveStore();
 pickQuiz();
 };
@@ -344,6 +355,7 @@ document.querySelector('.tab[data-tab="search"]').click();
 
 renderStatPill();
 renderList();
+if(!localStorage.getItem('data_help_seen')) document.getElementById('helpModal').style.display='flex';
 </script>
 </body>
 </html>
